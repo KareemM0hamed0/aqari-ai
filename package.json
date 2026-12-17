@@ -1,0 +1,1 @@
+{"author":"Kareem Mohamed Fawzy","description":"Arabic-first real-estate platform — listings, CRM pipeline, viewings, market intel from your own listings","license":"MIT","main":"server.js","name":"aqari-ai","scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}

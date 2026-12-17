@@ -1,0 +1,108 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aqari AI – عقاري</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#0d1526;color:#eef}header{padding:16px 20px;background:linear-gradient(90deg,#0e7490,#166534);display:flex;justify-content:space-between;align-items:center}
+main{max-width:1150px;margin:auto;padding:16px}.card{background:#16203a;border:1px solid #27355c;border-radius:14px;padding:16px;margin:12px 0}
+input,textarea,select,button{font:inherit;border-radius:10px;border:1px solid #33477a;background:#101a30;color:#eef;padding:9px}button{background:#0891b2;border:0;cursor:pointer}button.ghost{background:#22315a}button.danger{background:#7f1d1d}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.kpi{background:#1d2a4d;border-radius:12px;padding:14px;text-align:center}.kpi b{font-size:24px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.listing{background:#1d2a4d;border-radius:12px;padding:14px}.price{color:#4ade80;font-size:20px;font-weight:bold}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.col{background:#101a30;border-radius:12px;padding:10px}.deal{background:#22315a;border-radius:10px;padding:8px;margin:6px 0;font-size:14px}
+.muted{color:#aab}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #27355c;padding:6px;text-align:right}
+</style></head><body>
+<header><div><b style="font-size:22px">Aqari AI – عقاري 🏠</b> <span>إعلانات · صفقات · معاينات · ذكاء سوق من بياناتك</span></div><span id="who"></span></header>
+<main>
+<section class="card" id="auth"><h2>تسجيل / دخول</h2>
+<div class="row"><input id="name" placeholder="الاسم"><input id="email" placeholder="الإيميل"><input id="pass" type="password" placeholder="كلمة المرور">
+<select id="role"><option value="broker">وسيط</option><option value="agency">وكالة</option><option value="user">مستخدم عادي</option></select></div>
+<p class="row"><button onclick="auth('register')">حساب جديد (أول حساب = Super Admin)</button><button class="ghost" onclick="auth('login')">دخول</button></p>
+<p class="muted" id="authmsg"></p></section>
+
+<section class="card"><h2>🔎 بحث ذكي بالعربي</h2>
+<div class="row"><input id="smart" placeholder="مثال: شقة في مدينة نصر 3 غرف أقل من 4 مليون"><button onclick="smartSearch()">ابحث</button></div>
+<p class="muted" id="filters"></p>
+<div class="row"><input id="fCity" placeholder="المدينة"><select id="fType"><option value="">كل الأنواع</option></select>
+<input id="fMax" type="number" placeholder="أقصى سعر"><input id="fRooms" type="number" placeholder="غرف على الأقل">
+<button class="ghost" onclick="applyFilters()">فلترة</button><button class="ghost" onclick="boot()">عرض الكل</button></div>
+<div class="grid" id="listings" style="margin-top:12px"></div></section>
+
+<section class="card"><h2>➕ نشر إعلان (وكالة/وسيط)</h2>
+<div class="row"><input id="lTitle" placeholder="العنوان"><input id="lCity" placeholder="المدينة"><input id="lArea" placeholder="المنطقة">
+<select id="lType"></select><input id="lPrice" type="number" placeholder="السعر"><input id="lRooms" type="number" placeholder="غرف">
+<input id="lBaths" type="number" placeholder="حمامات"><input id="lSize" type="number" placeholder="المساحة م²"></div>
+<textarea id="lDesc" rows="2" style="width:100%;margin-top:8px" placeholder="الوصف"></textarea>
+<p class="row"><button class="ghost" onclick="describe()">✍️ توليد وصف (قالب من البيانات، ليس ذكاء خارجيًا)</button>
+<button onclick="addListing()">نشر</button><button class="ghost" onclick="sample()">🧪 بيانات تجريبية موسومة</button>
+<button class="danger" onclick="delSample()">حذف التجريبي</button></p><p class="muted" id="lmsg"></p></section>
+
+<section class="card"><h2>🤝 خط الصفقات CRM</h2>
+<div class="row"><input id="dClient" placeholder="اسم العميل"><select id="dListing"></select><input id="dValue" type="number" placeholder="القيمة">
+<button onclick="addDeal()">صفقة جديدة</button></div>
+<div class="pipe" id="pipe" style="margin-top:12px"></div></section>
+
+<section class="card"><h2>📅 معاينات (فحص تعارض المواعيد)</h2>
+<div class="row"><select id="vListing"></select><input id="vClient" placeholder="اسم العميل">
+<input id="vStart" type="datetime-local"><input id="vDur" type="number" placeholder="المدة دقائق (60)">
+<button onclick="addViewing()">حجز معاينة</button></div>
+<div id="viewings"></div><p class="muted" id="vmsg"></p></section>
+
+<section class="card"><h2>📈 ذكاء السوق (من إعلانات النظام فقط)</h2>
+<div class="kpis" id="kpis"></div><div id="market"></div>
+<h3>تقدير سعر (يحتاج 5 إعلانات مشابهة على الأقل — تقدير غير مضمون)</h3>
+<div class="row"><input id="eCity" placeholder="المدينة"><select id="eType"></select>
+<input id="eSize" type="number" placeholder="المساحة م²"><input id="eRooms" type="number" placeholder="غرف">
+<button onclick="estimate()">قدّر</button></div><p id="est"></p>
+<p class="muted" id="paynote"></p></section>
+</main><script>
+let token=localStorage.getItem('aqari_token')||'',state=null;
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGE_AR={lead:'عميل محتمل',contacted:'تم التواصل',viewing:'معاينة',negotiation:'تفاوض',won:'تمت ✅',lost:'خسرنا ❌'};
+const STATUS_AR={available:'متاح',reserved:'محجوز',sold:'تم البيع',rented:'تم التأجير'};
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||r.status);return d}
+async function auth(kind){try{const d=await api('/api/'+kind,'POST',{name:$('name').value,email:$('email').value,password:$('pass').value,role:$('role').value});
+ token=d.token;localStorage.setItem('aqari_token',token);$('authmsg').textContent='تم ✅';boot()}catch(e){$('authmsg').textContent=e.message}}
+function renderListings(list){$('listings').innerHTML=list.map(l=>`<div class="listing"><b>${esc(l.title)}</b>${l.sample?' <span class="muted">(تجريبي)</span>':''}
+ <div class="price">${Number(l.price).toLocaleString('ar-EG')} ج</div>
+ <div>${esc(l.type)} · ${esc(l.city)}${l.area?' – '+esc(l.area):''} · ${STATUS_AR[l.status]||l.status}</div>
+ <div class="muted">${l.rooms} غرف · ${l.bathrooms} حمام · ${l.size} م²${l.size?' · '+Math.round(l.price/l.size).toLocaleString('ar-EG')+' ج/م²':''}</div>
+ <p class="muted">${esc(l.description)}</p>
+ <button class="danger" onclick="delListing('${l.id}')">حذف</button></div>`).join('')||'<p class="muted">لا إعلانات مطابقة</p>'}
+async function boot(){if(!token)return;try{state=await api('/api/bootstrap');
+ $('who').textContent=state.user.name+' ('+state.user.role+')';
+ const opts=state.types.map(t=>`<option>${t}</option>`).join('');
+ $('lType').innerHTML=opts;$('eType').innerHTML=opts;$('fType').innerHTML='<option value="">كل الأنواع</option>'+opts;
+ const lopts=state.listings.map(l=>`<option value="${l.id}">${esc(l.title)}</option>`).join('');
+ $('dListing').innerHTML=lopts;$('vListing').innerHTML=lopts;
+ renderListings(state.listings);
+ $('pipe').innerHTML=state.stages.map(s=>`<div class="col"><b>${STAGE_AR[s]}</b>${state.deals.filter(d=>d.stage===s).map(d=>{
+   const l=state.listings.find(x=>x.id===d.listingId);
+   return `<div class="deal">${esc(d.clientName)}<br><span class="muted">${l?esc(l.title):''} ${d.value?Number(d.value).toLocaleString('ar-EG')+' ج':''}</span>
+   <select onchange="moveDeal('${d.id}',this.value)">${state.stages.map(x=>`<option value="${x}" ${x===s?'selected':''}>${STAGE_AR[x]}</option>`).join('')}</select></div>`}).join('')}</div>`).join('');
+ $('viewings').innerHTML=state.viewings.map(v=>{const l=state.listings.find(x=>x.id===v.listingId);
+   return `<p>📅 ${esc(v.clientName)} — ${l?esc(l.title):''} — ${new Date(v.start).toLocaleString('ar-EG')} (${v.durationMin} د) [${v.status==='cancelled'?'ملغاة':'مجدولة'}]
+   ${v.status!=='cancelled'?`<button class="ghost" onclick="cancelViewing('${v.id}')">إلغاء</button>`:''}</p>`}).join('')||'<p class="muted">لا معاينات</p>';
+ const a=state.analytics;
+ $('kpis').innerHTML=`<div class="kpi"><b>${a.listings}</b>إعلان</div><div class="kpi"><b>${Number(a.avgPrice).toLocaleString('ar-EG')}</b>متوسط السعر</div>
+ <div class="kpi"><b>${a.deals}</b>صفقة</div><div class="kpi"><b>${a.viewings}</b>معاينة</div><div class="kpi"><b>${a.users}</b>مستخدم</div>`;
+ const tbl=(title,g)=>`<h3>${title}</h3><table><tr><th></th><th>العدد</th><th>متوسط السعر</th><th>متوسط ج/م²</th></tr>${Object.entries(g).map(([k,v])=>
+   `<tr><td>${esc(k)}</td><td>${v.count}</td><td>${Number(v.avgPrice).toLocaleString('ar-EG')}</td><td>${Number(v.avgPricePerMeter).toLocaleString('ar-EG')}</td></tr>`).join('')}</table>`;
+ $('market').innerHTML=`<p class="muted">${esc(state.market.source)} — ${state.market.totalListings} إعلان</p>`+tbl('حسب المدينة',state.market.byCity)+tbl('حسب النوع',state.market.byType);
+ $('paynote').textContent='💳 '+state.paymentsNote}catch(e){}}
+async function smartSearch(){try{const d=await api('/api/smart-search','POST',{query:$('smart').value});
+ $('filters').textContent='الفلاتر المستخرجة: '+JSON.stringify(d.filters);renderListings(d.listings)}catch(e){alert(e.message)}}
+async function applyFilters(){const q=new URLSearchParams({city:$('fCity').value,type:$('fType').value,maxPrice:$('fMax').value,minRooms:$('fRooms').value});
+ const d=await api('/api/listings?'+q);renderListings(d.listings)}
+function listingBody(){return{title:$('lTitle').value,city:$('lCity').value,area:$('lArea').value,type:$('lType').value,
+ price:+$('lPrice').value,rooms:+$('lRooms').value,bathrooms:+$('lBaths').value,size:+$('lSize').value,description:$('lDesc').value}}
+async function describe(){const d=await api('/api/describe','POST',listingBody());$('lDesc').value=d.description;$('lmsg').textContent=d.method}
+async function addListing(){try{await api('/api/listings','POST',listingBody());$('lmsg').textContent='تم النشر ✅';boot()}catch(e){$('lmsg').textContent=e.message}}
+async function delListing(id){if(confirm('حذف الإعلان؟')){try{await api('/api/listings/delete','POST',{id});boot()}catch(e){alert(e.message)}}}
+async function sample(){try{await api('/api/sample','POST',{});boot()}catch(e){alert(e.message)}}
+async function delSample(){await api('/api/sample/delete','POST',{});boot()}
+async function addDeal(){try{await api('/api/deals','POST',{clientName:$('dClient').value,listingId:$('dListing').value,value:+$('dValue').value});boot()}catch(e){alert(e.message)}}
+async function moveDeal(id,stage){await api('/api/deals/move','POST',{id,stage});boot()}
+async function addViewing(){try{await api('/api/viewings','POST',{listingId:$('vListing').value,clientName:$('vClient').value,
+ start:$('vStart').value,durationMin:+$('vDur').value||60});$('vmsg').textContent='تم الحجز ✅';boot()}catch(e){$('vmsg').textContent=e.message}}
+async function cancelViewing(id){await api('/api/viewings/cancel','POST',{id});boot()}
+async function estimate(){const d=await api('/api/estimate','POST',{city:$('eCity').value,type:$('eType').value,size:+$('eSize').value,rooms:+$('eRooms').value});
+ $('est').textContent=d.ok?`التقدير: ${Number(d.estimate).toLocaleString('ar-EG')} ج (نطاق ${Number(d.range[0]).toLocaleString('ar-EG')} – ${Number(d.range[1]).toLocaleString('ar-EG')}) من ${d.comparables} إعلان مشابه. ${d.label}`:d.message}
+boot();
+</script></body></html>
